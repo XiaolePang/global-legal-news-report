@@ -1,106 +1,102 @@
-# Global Legal News Daily Report
+# 全球法律资讯日报
 
-An AI-assisted workflow for monitoring public legal news, regulatory developments and litigation relevant to games and AI products.
+面向游戏与人工智能产品的法律资讯监测工作流，借助人工智能收集公开法律新闻、监管动态及诉讼案件。
 
-## Workflow
+## 工作流程
 
 ```
-User request / scheduled trigger
-              |
-              v
-USER_PROMPT.md (source URLs and runtime parameters)
-              |
-              v
-SKILL.md (collection, relevance extraction, deduplication, prioritization)
-              |
-              v
-Bilingual legal news report with original source links
+用户请求 / 定时触发
+        ↓
+USER_PROMPT.md（信源链接及运行参数）
+        ↓
+SKILL.md（信息收集、相关性筛选、去重及优先级排序）
+        ↓
+生成附原始信源链接的中英文法律资讯日报
 ```
 
-## Files
+## 文件说明
 
-| File | Purpose |
+| 文件 | 用途 |
 | --- | --- |
-| [SKILL.md](SKILL.md) | Reusable workflow instructions, legal taxonomy, evidence rules and report format. |
-| [USER_PROMPT.md](USER_PROMPT.md) | The five public news sources, lookback window, requested languages and output length. |
-| [README.md](README.md) | Invocation and deployment instructions. |
-| [tools/firecrawl.py](tools/firecrawl.py) | Optional Firecrawl webpage retrieval fallback (Python standard library). |
-| [.env.example](.env.example) | Local credential configuration template; contains no real key. |
-| [.gitignore](.gitignore) | Prevents local credential and cache files from being committed. |
+| [SKILL.md](SKILL.md) | 可复用的工作流指令、法律事项分类、证据与信源规则以及日报输出格式。 |
+| [USER_PROMPT.md](USER_PROMPT.md) | 指定五个公开新闻信源、检索时间范围、输出语言及篇幅要求。 |
+| [README.md](README.md) | 调用及部署说明。 |
+| [tools/firecrawl.py](tools/firecrawl.py) | 可选的 Firecrawl 网页抓取备用工具，仅依赖 Python 标准库。 |
+| [.env.example](.env.example) | 本地密钥配置模板，不包含真实密钥。 |
+| [.gitignore](.gitignore) | 防止本地密钥配置及缓存文件被提交至仓库。 |
 
-Keep the Skill and User Prompt separate so the same workflow can accept different runtime parameters without changing the legal judgment rules.
+技能规则与用户提示词分开维护，以便在不修改法律判断规则的情况下，灵活调整每次运行的参数。
 
-## Use in ChatGPT
+## 在 ChatGPT 中使用
 
-1. Create a dedicated ChatGPT Project.
-2. Add `SKILL.md` and `USER_PROMPT.md` as project files.
-3. Add the following project instructions:
+1. 创建专门的 ChatGPT 项目。
+2. 将 `SKILL.md` 和 `USER_PROMPT.md` 添加为项目文件。
+3. 在项目指令中添加以下内容：
 
-```text
-When I say "Show me the daily news", "定时播报", or "生成日报":
-1. Read and follow SKILL.md.
-2. Execute the complete request defined in USER_PROMPT.md.
-3. If my current message specifies different runtime parameters, use those parameters instead where the Skill permits.
-4. Directly generate the final report.
+```
+当我说「今日资讯」「定时播报」或「生成日报」时：
+1. 读取并遵循 SKILL.md 的指令。
+2. 完整执行 USER_PROMPT.md 中定义的任务。
+3. 如果我在当前消息中指定了其他运行参数，在技能规则允许的范围内，以当前参数为准。
+4. 直接生成最终日报。
 ```
 
-4. In the project chat, send `定时播报` or `Show me the daily news`.
+4. 在项目对话中发送「定时播报」「今日资讯」或「生成日报」，即可触发工作流。
 
-To run a different lookback window, send a request such as:
+如需调整检索时间范围，可以直接发送：
 
-```text
+```
 生成日报，监控过去24小时的新闻。
 ```
 
-The Skill defines 24 hours as its default; the saved User Prompt requests 72 hours, and an explicit permitted runtime override can change that.
+技能规则的默认检索范围为过去 24 小时，现有用户提示词指定为过去 72 小时。用户可在运行时明确调整该参数，但须符合技能规则。
 
-## Use in other AI environments
+## 在其他人工智能环境中使用
 
-- **Skill-aware agents:** install or load the Skill using the target platform's skill mechanism, then supply the User Prompt.
-- **Generic agents:** use the contents of the Skill as persistent instructions and supply the User Prompt as input.
-- **Scheduled automation:** configure a scheduler in the target platform and provide the Skill and User Prompt (or load them from an authorized repository). Set the desired run time and timezone separately.
+- **支持技能机制的智能体：** 通过目标平台的技能机制安装或加载技能文件，再提供用户提示词。
+- **通用智能体：** 将技能文件内容设置为长期指令，将用户提示词作为任务输入。
+- **定时自动化：** 在目标平台配置定时任务，提供技能文件和用户提示词，或从已授权的仓库加载这两个文件，并单独设置执行时间及所在时区。
 
-Repository storage alone does not run or schedule the workflow. A compatible model, web access, and an execution environment are required. Source access may be restricted by paywalls or anti-bot measures; unavailable sources must be reported, not fabricated.
+仅将文件存储在仓库中，并不会自动运行或定时执行工作流。实际运行需要兼容的模型、联网能力及执行环境。若信源受到付费墙或反爬虫机制限制，应如实报告无法访问的情况，不得编造信息。
 
-## Optional Firecrawl fallback
+## Firecrawl 备用抓取方案（可选）
 
-The Skill first uses the execution platform's available web tools. If a source is inaccessible or its usable content is missing, it can try Firecrawl once for that public URL.
+工作流优先使用执行平台现有的联网工具。如果某个信源无法访问，或未能获取可用正文，可针对该公开网址尝试一次 Firecrawl 抓取。
 
-### Local setup (Codex, Claude Code, or terminal)
+### 本地配置（Codex、Claude Code 或终端）
 
-1. Download or clone this repository; open its root directory.
-2. Ensure Python 3 is installed (no additional packages are required).
-3. Copy the example configuration:
+1. 下载或克隆本仓库，并打开仓库根目录。
+2. 确保已安装 Python 3，无需安装额外依赖。
+3. 复制配置模板：
 
    ```bash
    cp .env.example .env
    ```
 
-4. Open the new local `.env` in a text editor and replace the placeholder with **your own** Firecrawl API Key. Alternatively, supply `FIRECRAWL_API_KEY` as a secure environment variable; the environment variable takes precedence.
-5. Test the tool from the repository root (one live API request):
+4. 使用文本编辑器打开本地 `.env` 文件，将占位符替换为**自己的 Firecrawl API 密钥**。也可以通过安全的环境变量 `FIRECRAWL_API_KEY` 提供密钥；环境变量优先于本地配置文件。
+5. 在仓库根目录执行以下命令，测试工具（将发起一次实际 API 请求）：
 
    ```bash
    python3 tools/firecrawl.py "https://iapp.org/news"
    ```
 
-   On success it returns JSON with Markdown, discovered links and metadata. On failure it returns a JSON error and a nonzero exit code. The tool makes one scrape request per invocation and does not retry automatically.
+   成功时返回 JSON 格式的数据，其中包含 Markdown 正文、发现的链接和元数据。失败时返回 JSON 格式的错误信息及非零退出码。每次调用仅发起一次抓取请求，不会自动重试。
+6. 加载 `SKILL.md` 并执行 `USER_PROMPT.md`。仅在必要且工具可用时，工作流才会调用 Firecrawl 备用抓取方案。
 
-6. Load `SKILL.md` and execute `USER_PROMPT.md`. The Skill will use the Firecrawl fallback only when necessary and available.
+**切勿提交包含真实密钥的 `.env` 文件、将密钥粘贴至提示词中，或在日志中暴露密钥。** 每位使用者须自行配置密钥。本仓库仅提供配置占位符，不提供仓库所有者的 Firecrawl 账户访问权限。
 
-**Never commit the real `.env` file, paste the key into prompts, or expose it in logs.** Every user configures their own key. The repository contains a placeholder only; it does not provide access to the repository owner's Firecrawl account.
+### ChatGPT 中的接入方式
 
-### ChatGPT
+若账户支持 Firecrawl 应用或连接器，可直接接入，也可通过已授权的 API 或 MCP 集成进行配置。将技能文件和用户提示词上传至项目后，工作流即可选择可用的已连接工具。仅上传 Python 脚本，并不会使普通 ChatGPT 项目自动获得调用外部 API 的执行能力。
 
-Connect the Firecrawl app/connector if available for your account, or configure an approved API/MCP integration. Upload the Skill and User Prompt to your project; the Skill can select the connected tool. Uploading the Python script alone does not give an ordinary ChatGPT project an external API execution capability.
+### 其他平台及定时运行
 
-### Other platforms and scheduled runs
+支持 HTTP 请求的平台可以通过自身的安全密钥存储机制直接调用 Firecrawl。对于本地定时运行的智能体，应确保执行程序可以读取相应的环境变量。若使用 GitHub Actions，应将密钥保存至仓库或运行环境的密钥管理功能中，并在工作流中显式传入。本仓库尚未配置 GitHub Actions 定时任务。
 
-A platform with HTTP request support can call Firecrawl directly, using its own secure credential store. For a local scheduled agent, make the environment variable available to the runner. For GitHub Actions, store the credential in repository or environment Secrets and explicitly supply it to the workflow. No GitHub Actions schedule is installed by this repository.
+官方接口文档：[Firecrawl 网页抓取](https://docs.firecrawl.dev/features/scrape)。
 
-Official API documentation: [Firecrawl Scrape](https://docs.firecrawl.dev/features/scrape).
+## 输出结果
 
-## Output
+工作流对同一批相关资讯进行一次统一收集及判断，然后生成中英文两个版本的日报，包含日期、优先级、事实内容、业务相关性、原始信源链接及信源访问状态。
 
-The workflow collects and assesses the same set of relevant items once, then renders English and Chinese versions with dates, priority, factual content, business relevance, original links, and source status.
-
-It uses public information only and is intended as a monitoring aid, not a substitute for legal advice or professional review.
+本项目仅使用公开信息，旨在辅助法律资讯监测，不替代专业法律意见或人工审核。
